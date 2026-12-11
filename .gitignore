@@ -1,0 +1,4 @@
+# Veritabanı ve kişisel dosyalar GitHub'a yüklenmesin
+*.db
+remember.json
+__pycache__/
