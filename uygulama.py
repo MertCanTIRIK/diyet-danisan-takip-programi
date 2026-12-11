@@ -694,7 +694,21 @@ class DietApp:
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
             ''')
-            
+
+            # Muhasebe tablosu ("Verileri sıfırla" işlemi bu tabloyu da temizler)
+            cursor.execute('''
+            CREATE TABLE IF NOT EXISTS muhasebe (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                islem_tipi TEXT,
+                danisan_id INTEGER,
+                danisan_adi TEXT,
+                tarih TEXT,
+                tutar REAL,
+                aciklama TEXT,
+                olusturma_tarihi TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+            ''')
+
             # Kalori sütunu yoksa ekle
             try:
                 cursor.execute("ALTER TABLE diyet_sablonlari ADD COLUMN kalori INTEGER")
