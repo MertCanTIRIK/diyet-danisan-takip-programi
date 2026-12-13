@@ -1,0 +1,4 @@
+# DiyetAsist - gerekli Python paketleri
+# Kurulum: pip install -r requirements.txt
+# Not: tkinter ve sqlite3 Python ile birlikte gelir, ayrıca kurulmaz.
+pillow>=9.0

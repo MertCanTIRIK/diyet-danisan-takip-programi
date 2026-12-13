@@ -54,7 +54,7 @@ Program ilk açıldığında `diet_database.db` dosyasını ve tabloları kendis
 
 ### Kurulum
 ```bash
-pip install pillow
+pip install -r requirements.txt
 python uygulama.py
 ```
 İlk açılışta **Kayıt Ol** ile bir hesap oluşturup giriş yapın.
@@ -91,7 +91,7 @@ On first launch the app creates `diet_database.db` with tables for users, client
 
 ### Getting started
 ```bash
-pip install pillow
+pip install -r requirements.txt
 python uygulama.py
 ```
 Create an account with **Kayıt Ol** (Sign up) on first launch.
