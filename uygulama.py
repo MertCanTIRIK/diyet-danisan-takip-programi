@@ -9,9 +9,28 @@ from PIL import Image, ImageTk
 import calendar
 import hashlib
 
-# Basit SHA-256 hash fonksiyonu
+import hmac
+
+SIFRE_TEKRAR = 200_000  # Şifre özetinin kaç kez hesaplanacağı (yükseldikçe kırmak zorlaşır)
+
+
+# Şifreyi rastgele tuz ile özetler (PBKDF2). Aynı şifreler bile farklı özet üretir.
 def hash_password(plain_password: str) -> str:
-    return hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
+    tuz = os.urandom(16)
+    ozet = hashlib.pbkdf2_hmac("sha256", plain_password.encode("utf-8"), tuz, SIFRE_TEKRAR)
+    return f"pbkdf2${SIFRE_TEKRAR}${tuz.hex()}${ozet.hex()}"
+
+
+# Girilen şifre kayıtlı özetle eşleşiyor mu? Eski sürümün tuzsuz SHA-256 kayıtlarını da tanır.
+def verify_password(plain_password: str, stored_hash: str) -> bool:
+    if not stored_hash:
+        return False
+    if stored_hash.startswith("pbkdf2$"):
+        _, tekrar, tuz, ozet = stored_hash.split("$")
+        yeni = hashlib.pbkdf2_hmac("sha256", plain_password.encode("utf-8"), bytes.fromhex(tuz), int(tekrar))
+        return hmac.compare_digest(yeni.hex(), ozet)
+    eski = hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
+    return hmac.compare_digest(eski, stored_hash)
 
 # Veritabanı bağlantısı (giriş/kayıt için kullanılacak)
 def get_db_connection():
@@ -82,7 +101,12 @@ def authenticate_user(username: str, password: str) -> tuple[bool, str]:
         if not row:
             return False, "Kullanıcı bulunamadı."
         stored_hash = row[0]
-        if stored_hash == hash_password(password.strip()):
+        if verify_password(password.strip(), stored_hash):
+            # Eski yöntemle saklanmış şifreyi girişte yeni yönteme geçir
+            if not stored_hash.startswith("pbkdf2$"):
+                cursor.execute("UPDATE users SET password_hash = ? WHERE username = ?",
+                               (hash_password(password.strip()), username.strip()))
+                conn.commit()
             return True, "Giriş başarılı"
         return False, "Şifre hatalı."
     except Exception:
@@ -3687,13 +3711,16 @@ Veritabanı: SQLite"""
                 messagebox.showerror("Hata", "Şifre en az 4 karakter olmalıdır!")
                 return
             
-            # Şifreyi veritabanında güncelle
+            # Önce mevcut şifreyi doğrula, sonra yeni şifreyi users tablosuna kaydet
             try:
                 cursor = self.conn.cursor()
-                import hashlib
-                new_hash = hashlib.sha256(new_pass.get().encode()).hexdigest()
-                cursor.execute("UPDATE kullanicilar SET sifre = ? WHERE kullanici_adi = ?", 
-                             (new_hash, self.current_username))
+                cursor.execute("SELECT password_hash FROM users WHERE username = ?", (self.current_username,))
+                row = cursor.fetchone()
+                if not row or not verify_password(old_pass.get().strip(), row[0]):
+                    messagebox.showerror("Hata", "Mevcut şifre hatalı!")
+                    return
+                cursor.execute("UPDATE users SET password_hash = ? WHERE username = ?",
+                             (hash_password(new_pass.get().strip()), self.current_username))
                 self.conn.commit()
                 messagebox.showinfo("Başarılı", "Şifre başarıyla değiştirildi!")
                 window.destroy()

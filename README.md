@@ -20,7 +20,7 @@
 Diyetisyenlerin danışanlarını, randevularını, diyet programlarını ve ödemelerini tek yerden yönetmesi için geliştirilmiş bir masaüstü uygulamasıdır.
 
 ### Özellikler
-- **Giriş ve kayıt:** Kullanıcı hesabı, şifreler SHA-256 ile saklanır, "Beni hatırla" seçeneği
+- **Giriş ve kayıt:** Kullanıcı hesabı, şifreler tuzlu PBKDF2 özeti olarak saklanır, "Beni hatırla" seçeneği
 - **Ana sayfa:** Planlanan, gelen ve bekleyen danışan sayıları, hızlı işlem kartları
 - **Danışan işlemleri:** Yeni kayıt, devam eden danışanlar, tüm danışanlar, danışan profili, ön tanı, tanı, medikal bilgi ve anamnez, başlangıç ve hedef kilo
 - **Diyet programları:** Kahvaltı, ara öğün, öğle ve akşam yemeği için öğün ve kalori planı, yazıcıdan çıktı alma
@@ -73,7 +73,7 @@ python uygulama.py
 A desktop application for dietitians to manage clients, appointments, diet programs and payments in one place.
 
 ### Features
-- Login and registration (passwords stored as SHA-256 hashes), "remember me"
+- Login and registration (passwords stored as salted PBKDF2 hashes), "remember me"
 - Dashboard with planned, arrived and waiting client counts
 - Client records with diagnosis, medical history and start and target weight
 - Meal-by-meal diet programs with calories, printing
